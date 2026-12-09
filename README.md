@@ -39,6 +39,7 @@ You built an app and now you have a spreadsheet of promo codes, a few hundred li
 - **Hand them out however you need** — public or private claim pages with eligibility rules, paid checkout via Stripe, direct assignment, email distribution, or a phone-friendly *Quick handout* page for giving a code to someone in a chat.
 - **Know who has what** — every claim, order, handout and redemption is recorded; revoke codes, reclaim entitlements and handle refunds without losing history.
 - **Wire it into your product** — scoped API tokens, a REST API, signed webhooks and an MCP server so your backend or AI agents can issue and check codes.
+- **Alerts on your phone** — connect [Opush](https://opu.sh/docs/integrations/keydrop) to get sales, refunds, low stock and paid orders waiting for codes as push notifications on iPhone and Android. It can also watch `/api/health` and the scheduled heartbeat.
 - **Yours to run** — MIT licensed, single administrator, deploys to your own Cloudflare Workers + D1. No hosted service, no per-code fees.
 
 ## Features
@@ -63,6 +64,7 @@ You built an app and now you have a spreadsheet of promo codes, a few hundred li
 **Integrations**
 - REST API and an MCP server with fine-grained, product-scoped tokens (MCP is read-only by default)
 - Signed outgoing webhooks with retries
+- Push notifications through [Opush](https://opu.sh/docs/integrations/keydrop): sales, refunds, low stock (`inventory.low`) and back-orders (`order.awaiting_stock`), plus uptime checks on `/api/health` and the `HEARTBEAT_URL` scheduled heartbeat
 - Optional Cloudflare Email Sending for one-time-code sign-in, code emails and admin alerts
 
 **Admin console**

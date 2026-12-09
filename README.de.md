@@ -39,6 +39,7 @@ Du hast eine App gebaut und jetzt eine Tabelle voller Promo-Codes, ein paar hund
 - **Verteile sie, wie du es brauchst** – öffentliche oder private Claim-Seiten mit Teilnahmeregeln, bezahlter Checkout über Stripe, direkte Zuweisung, Verteilung per E-Mail oder eine handyfreundliche *Quick handout*-Seite, um jemandem im Chat einen Code zu geben.
 - **Wisse, wer was hat** – jeder Claim, jede Bestellung, jede Ausgabe und jede Einlösung wird protokolliert; widerrufe Codes, fordere Berechtigungen zurück und bearbeite Rückerstattungen, ohne den Verlauf zu verlieren.
 - **Binde es in dein Produkt ein** – API-Tokens mit eingeschränkten Rechten, eine REST-API, signierte Webhooks und ein MCP-Server, damit dein Backend oder deine KI-Agenten Codes ausgeben und prüfen können.
+- **Benachrichtigungen aufs Handy** – verbinde [Opush](https://opu.sh/de/docs/integrations/keydrop) und erhalte Verkäufe, Rückerstattungen, niedrigen Bestand und bezahlte Bestellungen, die auf einen Code warten, als Push-Benachrichtigung auf iPhone und Android. Opush kann außerdem `/api/health` und den Heartbeat der geplanten Jobs überwachen.
 - **Du betreibst es selbst** – MIT-lizenziert, ein einzelner Administrator, wird in deine eigenen Cloudflare Workers + D1 deployt. Kein gehosteter Dienst, keine Gebühren pro Code.
 
 ## Funktionen

@@ -39,6 +39,7 @@ Hai creato un'app e ora ti ritrovi con un foglio di calcolo pieno di codici prom
 - **Distribuiscili come preferisci**: pagine di riscatto pubbliche o private con regole di idoneità, checkout a pagamento con Stripe, assegnazione diretta, invio via email o una pagina *Quick handout* pensata per il telefono, per dare un codice a qualcuno in chat.
 - **Sai chi ha cosa**: ogni riscatto, ordine, consegna e utilizzo viene registrato; revoca codici, recupera entitlement e gestisci i rimborsi senza perdere lo storico.
 - **Integralo nel tuo prodotto**: token API con permessi limitati, un'API REST, webhook firmati e un server MCP, così il tuo backend o i tuoi agenti AI possono emettere e verificare codici.
+- **Avvisi sul telefono** — collega [Opush](https://opu.sh/docs/integrations/keydrop) per ricevere come notifiche push su iPhone e Android vendite, rimborsi, scorte basse e ordini pagati in attesa di un codice. Può anche controllare `/api/health` e l'heartbeat delle attività pianificate.
 - **Lo gestisci tu**: licenza MIT, un solo amministratore, deploy sui tuoi Cloudflare Workers + D1. Nessun servizio ospitato, nessun costo per codice.
 
 ## Funzionalità
