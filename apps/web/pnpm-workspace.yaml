@@ -8,3 +8,12 @@ allowBuilds:
 
   "@parcel/watcher": false
   "@swc/core": false
+
+# 安全修補（Dependabot）：只把有漏洞的間接相依版本範圍換成修補版。
+# 都是 eslint、OpenNext 建置等工具帶進來的；minimatch 3.x 不受影響，保留給 eslint。
+overrides:
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  glob@>=9.0.0 <14.0.6: ^14.0.6
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
