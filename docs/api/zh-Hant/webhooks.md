@@ -4,9 +4,14 @@
 
 ## 事件與本文
 
-支援 code.assigned、code.claimed、code.redeemed、code.revoked、order.delivered、order.refunded。事件與業務資料在同一交易提交，只有建立事件當下啟用、且商品與事件類型符合的端點會建立寄送工作；不追溯新訂閱之前的事件。
+支援 code.assigned、code.claimed、code.redeemed、code.revoked、order.delivered、order.refunded、order.awaiting_stock、inventory.low。事件與業務資料在同一交易提交，只有建立事件當下啟用、且商品與事件類型符合的端點會建立寄送工作；不追溯新訂閱之前的事件。
 
-JSON 本文包含 version（1）、id、type、productId、createdAt（毫秒）和 data。data 包含對應 claimId/campaignId/codeId/userId/redemptionId/orderId，退款事件另有 refundedMinor、amountMinor、currency。匿名 userId 為 null。沒有原始碼、Email、IP、問卷答案或付款憑證。
+JSON 本文包含 version（1）、id、type、productId、productName、createdAt（毫秒）和 data。data 包含對應 claimId/campaignId/codeId/userId/redemptionId/orderId；有 campaignId 時另附 campaignName。order.delivered 和 order.refunded 帶 amountMinor（實收金額）、listAmountMinor（原價）和 currency，退款事件另有 refundedMinor。金額以幣別的最小單位計（美元是美分）。productName、campaignName 在寄送當下讀取，改名後的重試會顯示新名稱，只供顯示用。匿名 userId 為 null。沒有原始碼、Email、IP、問卷答案或付款憑證。
+
+庫存事件：
+
+- order.awaiting_stock：已付款的訂單沒有碼可發。data 是 orderId、status（`manual` 或 `backorder`，依商品的缺貨策略）、amountMinor、listAmountMinor、currency。每筆訂單只發一次；之後補上碼會再發 order.delivered。
+- inventory.low：商品狀態為 `available` 的碼降到商品設定的低庫存門檻，或歸零。data 是 available 和 threshold。門檻在商品設定（`lowStockThreshold`，留空代表關閉），數量涵蓋該商品所有批次。同一商品、同一數量 24 小時內不重發，結帳預留到期又被取走時不會重複提醒。
 
 直接指派事件 code.assigned 的 data 為 assignmentId、codeId、userId，詳見 [管理員直接指派](assignments.md)。不提供管理員內部備註。
 

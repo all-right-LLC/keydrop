@@ -75,8 +75,8 @@ An unknown campaign, or one from a different product, returns CAMPAIGN_NOT_FOUND
 
 ## Product and restock management
 
-- `products.create`: requires `products:write` and `productIds: null`. The `product` input contains name, slug, description, currency, priceMinor, shortagePolicy and revokeOnRefund, with the same defaults as the dashboard. Creation is not idempotent. The slug must be unique. If the result is unknown, check first. Do not change the slug and blindly create again.
-- `products.update`: requires `products:write`. Input is productId and the full product settings. Omitted fields take default values; this is not a partial PATCH.
+- `products.create`: requires `products:write` and `productIds: null`. The `product` input contains name, slug, description, currency, priceMinor, shortagePolicy, revokeOnRefund and lowStockThreshold (an integer 0–1,000,000 or null for off), with the same defaults as the dashboard. Creation is not idempotent. The slug must be unique. If the result is unknown, check first. Do not change the slug and blindly create again.
+- `products.update`: requires `products:write`. Input is productId and the full product settings. Omitted fields take default values; this is not a partial PATCH. The exception is lowStockThreshold: when omitted, the current value is kept; send null to turn it off.
 - `products.archive`: requires `products:write`. Input is productId and an archived boolean. Archiving can be undone.
 - `batches.restock`: requires `codes:write`. Input is productId, batchId, idempotencyKey (UUID), codes (1–1,000), and optional expiresAt, maxUses, maxDevices. The batch must belong to an authorized product. An identical retry returns the same receipt without the raw codes. The same key with different content is rejected. You can generate secure random codes on the caller side first; this operation only accepts an actual list of codes.
 - The request body limit for REST and MCP is 1 MiB. Split larger payloads into batches, each with its own idempotency key. Many special characters can still hit the limit after JSON encoding.

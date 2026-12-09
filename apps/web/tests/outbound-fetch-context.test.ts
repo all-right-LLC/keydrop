@@ -19,6 +19,6 @@ it('出站 HTTP 保留 Workers 原生 fetch 所需的全域接收者',async()=>{
   ('partner',{operationId,productId,codeId:crypto.randomUUID(),userId:'qa-user',reward:{plan:'pro'}})).toEqual({operationId,status:'applied'});
  expect(await webhookHttpSender({PARTNER:secret},dependencies)
   ({id:'endpoint',url:'https://example.com/events',secretName:'PARTNER'},
-   {id:'qa-event',type:'code.claimed',productId,createdAt:1000,data:{claimId:'qa-claim'}})).toBe(200);
+   {id:'qa-event',type:'code.claimed',productId,productName:'App',createdAt:1000,data:{claimId:'qa-claim'}})).toBe(200);
  expect(transport).toHaveBeenCalledTimes(3);
 });

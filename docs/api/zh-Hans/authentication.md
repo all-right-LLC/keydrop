@@ -75,8 +75,8 @@
 
 ## 商品与补货管理
 
-- `products.create`：`products:write` 且 `productIds: null`。输入 `product` 含 name、slug、description、currency、priceMinor、shortagePolicy、revokeOnRefund，默认值与后台相同。创建不是幂等操作；slug 唯一，结果未知时先核对，不要更换 slug 盲目重建。
-- `products.update`：`products:write`，输入 productId、完整的 product 设置；未提供的字段采用默认值，并非局部 PATCH。
+- `products.create`：`products:write` 且 `productIds: null`。输入 `product` 含 name、slug、description、currency、priceMinor、shortagePolicy、revokeOnRefund、lowStockThreshold（0–1,000,000 的整数，null 表示关闭），默认值与后台相同。创建不是幂等操作；slug 唯一，结果未知时先核对，不要更换 slug 盲目重建。
+- `products.update`：`products:write`，输入 productId、完整的 product 设置；未提供的字段采用默认值，并非局部 PATCH。例外是 lowStockThreshold：省略时保留原值，要关闭请发送 null。
 - `products.archive`：`products:write`，输入 productId、archived 布尔值，可恢复。
 - `batches.restock`：`codes:write`，输入 productId、batchId、idempotencyKey（UUID）、codes（1–1,000 个）、可选 expiresAt、maxUses、maxDevices。批次必须属于已授权商品。原样重试返回同一回执，不返回原始码；同一个键不同内容会被拒绝。可先在调用端生成安全的随机码；此操作只接受实际的码列表。
 - REST 与 MCP 请求体上限为 1 MiB；超限需分批，每批使用独立的幂等键。大量特殊字符经 JSON 编码后仍可能触及请求体上限。

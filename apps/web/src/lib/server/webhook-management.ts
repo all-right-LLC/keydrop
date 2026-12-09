@@ -1,6 +1,6 @@
 import {z} from "zod";
 import {endpointUrl} from "./eligibility-http";
-export const webhookTypes=['code.assigned','code.claimed','code.redeemed','code.revoked','order.delivered','order.refunded'] as const;
+export const webhookTypes=['code.assigned','code.claimed','code.redeemed','code.revoked','order.delivered','order.refunded','order.awaiting_stock','inventory.low'] as const;
 export const webhookEndpointInput=z.object({
  name:z.string().trim().min(1).max(120),url:z.string().max(2048),secretName:z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),
  events:z.array(z.enum(webhookTypes)).min(1).max(webhookTypes.length).refine(v=>new Set(v).size===v.length),

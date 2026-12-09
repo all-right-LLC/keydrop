@@ -75,8 +75,8 @@
 
 ## 商品與補貨管理
 
-- `products.create`：`products:write` 且 `productIds: null`。輸入 `product` 含 name、slug、description、currency、priceMinor、shortagePolicy、revokeOnRefund，預設值同後台。建立不是冪等操作；slug 唯一，未知結果時先核對，不要更換 slug 盲目重建。
-- `products.update`：`products:write`，輸入 productId、完整 product 設定；未提供的欄位採預設值，並非局部 PATCH。
+- `products.create`：`products:write` 且 `productIds: null`。輸入 `product` 含 name、slug、description、currency、priceMinor、shortagePolicy、revokeOnRefund、lowStockThreshold（0–1,000,000 的整數，null 代表關閉），預設值同後台。建立不是冪等操作；slug 唯一，未知結果時先核對，不要更換 slug 盲目重建。
+- `products.update`：`products:write`，輸入 productId、完整 product 設定；未提供的欄位採預設值，並非局部 PATCH。例外是 lowStockThreshold：省略時保留原值，要關閉請送 null。
 - `products.archive`：`products:write`，輸入 productId、archived 布林值，可恢復。
 - `batches.restock`：`codes:write`，輸入 productId、batchId、idempotencyKey（UUID）、codes（1–1,000 個）、可選 expiresAt、maxUses、maxDevices。批次必須屬於授權商品。原樣重試回傳同一收據，不回傳原始碼；同鍵不同內容拒絕。產碼可先在呼叫端產生安全亂數碼；此操作只接受實際碼清單。
 - REST 與 MCP 本文上限為 1 MiB；超限需分批，每批使用獨立冪等鍵。大量特殊字元經 JSON 編碼仍可能觸及本文上限。

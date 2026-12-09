@@ -14,12 +14,14 @@ export function ProductForm({product,onCreated}:{product?:ProductRow;onCreated?:
  const[name,setName]=useState(product?.name??"");const[slug,setSlug]=useState(product?.slug??"");const[description,setDescription]=useState(product?.description??"");
  const[currency,setCurrency]=useState(product?.currency??"USD");const[price,setPrice]=useState(product?fromMinorUnits(product.price_minor,product.currency):"0.00");
  const[policy,setPolicy]=useState(product?.shortage_policy??"refund");const[revoke,setRevoke]=useState(Boolean(product?.revoke_on_refund??true));
+ const[threshold,setThreshold]=useState(product?.low_stock_threshold==null?"":String(product.low_stock_threshold));
  const[busy,setBusy]=useState(false);const[error,setError]=useState("");const[notice,setNotice]=useState("");
  async function submit(event:FormEvent){
   event.preventDefault();setBusy(true);setError("");setNotice("");
   try{
    const priceMinor=toMinorUnits(price,currency);
-   const r=await fetch(product?`/api/products/${product.id}`:"/api/products",{method:product?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,slug,description,currency,priceMinor,shortagePolicy:policy,revokeOnRefund:revoke})});
+   const lowStockThreshold=threshold.trim()===""?null:Number(threshold);
+   const r=await fetch(product?`/api/products/${product.id}`:"/api/products",{method:product?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,slug,description,currency,priceMinor,shortagePolicy:policy,revokeOnRefund:revoke,lowStockThreshold})});
    if(!r.ok){setError(t(r.status===409?"products.duplicate":"errors.generic"));return;}
    if(!product){const created=await r.json() as {id?:string};if(onCreated&&created.id){onCreated(created.id);return;}setName("");setSlug("");setDescription("");}
    setNotice(t("products.saved"));router.refresh();
@@ -31,6 +33,7 @@ export function ProductForm({product,onCreated}:{product?:ProductRow;onCreated?:
   <div className="grid grid-cols-2 gap-4"><Input label={t("products.currency")} value={currency} onChange={v=>setCurrency(v.toUpperCase())} minLength={3} maxLength={3} required/><Input label={t("products.price")} value={price} onChange={setPrice} inputMode="decimal" required/></div>
   <Choice label={t("products.shortagePolicy")} value={policy} onChange={v=>setPolicy(v as typeof policy)} options={["refund","manual","backorder"].map(value=>({value,label:t(`products.policy.${value}`)}))} disabled={busy}/>
   <Checkbox checked={revoke} onCheckedChange={setRevoke} label={t("products.revokeOnRefund")}/>
+  <div className="space-y-2"><Input label={t("products.lowStockThreshold")} value={threshold} onChange={v=>setThreshold(v.replace(/\D/g,""))} inputMode="numeric" maxLength={6}/><p className="text-sm text-muted-foreground">{t("products.lowStockHint")}</p></div>
   <div className="pt-1"><Button type="submit" disabled={busy}>{t(busy?"common.working":product?"products.save":"products.create")}</Button></div>
  </fieldset>{error&&<Notice variant="destructive">{error}</Notice>}{notice&&<Notice variant="success">{notice}</Notice>}</form>;
 }

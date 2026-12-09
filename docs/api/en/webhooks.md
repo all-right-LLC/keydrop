@@ -4,9 +4,14 @@ The event notification queue, signed delivery, endpoint management and manual re
 
 ## Events and payload
 
-Supported events: code.assigned, code.claimed, code.redeemed, code.revoked, order.delivered, order.refunded. Events are committed in the same transaction as the business data. A delivery job is created only for endpoints that are enabled when the event is created and whose product and event type match. New subscriptions do not receive earlier events.
+Supported events: code.assigned, code.claimed, code.redeemed, code.revoked, order.delivered, order.refunded, order.awaiting_stock, inventory.low. Events are committed in the same transaction as the business data. A delivery job is created only for endpoints that are enabled when the event is created and whose product and event type match. New subscriptions do not receive earlier events.
 
-The JSON body contains version (1), id, type, productId, createdAt (milliseconds) and data. data contains the matching claimId/campaignId/codeId/userId/redemptionId/orderId. Refund events also include refundedMinor, amountMinor and currency. For anonymous users, userId is null. The payload never contains raw codes, emails, IPs, survey answers or payment credentials.
+The JSON body contains version (1), id, type, productId, productName, createdAt (milliseconds) and data. data contains the matching claimId/campaignId/codeId/userId/redemptionId/orderId. When data has a campaignId it also has campaignName. order.delivered and order.refunded include amountMinor (the amount actually charged), listAmountMinor (the list price) and currency; refund events also include refundedMinor. Amounts are in the currency's minor unit (cents for USD). productName and campaignName are read when the delivery is sent, so a retry after a rename shows the new name; they are for display only. For anonymous users, userId is null. The payload never contains raw codes, emails, IPs, survey answers or payment credentials.
+
+Inventory events:
+
+- order.awaiting_stock: a paid order has no code to deliver. data is orderId, status (`manual` or `backorder`, matching the product's shortage policy), amountMinor, listAmountMinor and currency. Sent once per order. When the code is delivered later, order.delivered follows.
+- inventory.low: the number of codes in `available` status for the product dropped to the product's low-stock threshold, or to zero. data is available and threshold. The threshold is set per product (`lowStockThreshold`; empty means off). The count covers every batch of the product. The same count for the same product is not sent again within 24 hours, so a checkout reservation that expires and is taken again does not repeat the alert.
 
 For the direct assignment event code.assigned, data is assignmentId, codeId and userId. See [Direct assignment by the administrator](assignments.md). The administrator's internal note is not included.
 

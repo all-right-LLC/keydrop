@@ -26,6 +26,7 @@
 | ELIGIBILITY_SECRETS | secret | 外部資格驗證端點使用的 Bearer 權杖；見 [外部資格驗證](eligibility.md) |
 | EXTERNAL_REWARD_SECRETS | secret | 外部權益接收端的 HMAC 金鑰；見 [外部權益](external-rewards.md) |
 | KEYDROP_TELEMETRY | var | 匿名安裝統計（只送一次），預設開啟；設成 `off` 即可關閉，見[使用量統計](#使用量統計) |
+| HEARTBEAT_URL | secret | 選填。每次排程全部工作成功後，Keydrop 用 GET 打這個 HTTPS 網址，給心跳監控用（Opush、Healthchecks.io 等），見[監控](#監控) |
 
 必要密鑰各自獨立產生。不要沿用範例值，或任意更換加密密鑰及身分索引密鑰。設定範本只包含名稱，真實值應留在私人密鑰管理工具與 Cloudflare Secrets。
 
@@ -75,6 +76,12 @@ Keydrop 的跨表參照可能指向匯出順序較晚的表，直接匯入原始
 ## 排程工作
 
 Worker 每次 Cron 觸發依序執行：Stripe 折扣刷新、外部操作隔離、訂單維護（釋放過期預留、補貨發碼）、管理員通知信、碼信入列與寄送、Email 分發、匿名碼信、Webhook 外送、外部撤銷。每個工作各自隔離錯誤：一個工作失敗（例如 `EMAIL_FROM` 格式錯誤或外部服務暫時不可用）只記錄工作名稱與錯誤訊息，後面的工作照常執行；全部跑完後這次排程會標為失敗，方便在 Cloudflare 儀表板的 Cron 事件與 Workers Logs 看到 `scheduled task <名稱> failed`。
+
+## 監控
+
+- **健康檢查**：`GET /api/health` 在 Worker 和 D1 都能回應時回 `200 {"ok":true,"version":"…"}`，否則回 `503 {"ok":false}`。不需要登入，也不回傳設定或錯誤細節，可以直接給網站監控用。
+- **排程心跳**：把心跳監控的網址設成 `HEARTBEAT_URL` secret（例如 `wrangler secret put HEARTBEAT_URL`）。每次排程全部工作成功後，Keydrop 會對它送一次 GET（5 秒上限、不跟隨轉址）。排程停擺或有工作失敗時不送，監控服務過了寬限時間就會告警。排程每 5 分鐘一次，監控的間隔設 5 分鐘、寬限幾分鐘即可。只接受不含帳號密碼的 `https` 網址；格式不對時記錄 `HEARTBEAT_URL is invalid` 並略過。網址通常含權杖，請設成 secret，不要用 var。
+- **業務告警**：讓 Webhook 端點訂閱 `order.awaiting_stock` 和 `inventory.low`（見[事件 Webhook](webhooks.md)），並在各商品設定低庫存門檻。
 
 ## 使用量統計
 

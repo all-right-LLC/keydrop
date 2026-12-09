@@ -26,6 +26,7 @@ Optional settings turn on extra features. Add them as Worker secrets (or binding
 | ELIGIBILITY_SECRETS | secret | Bearer tokens for your eligibility endpoints; see [External eligibility](eligibility.md) |
 | EXTERNAL_REWARD_SECRETS | secret | HMAC keys for external reward receivers; see [External entitlements](external-rewards.md) |
 | KEYDROP_TELEMETRY | var | Anonymous one-time install count, on by default; set to `off` to disable; see [Usage statistics](#usage-statistics) |
+| HEARTBEAT_URL | secret | Optional. An HTTPS URL that Keydrop calls with GET after every scheduled run in which all jobs succeed, for a heartbeat monitor (Opush, Healthchecks.io and similar). See [Monitoring](#monitoring) |
 
 Generate each required secret separately. Do not reuse example values, and do not change the encryption key or identity index secret on a whim. The settings template contains only names. Keep real values in a private secret manager and in Cloudflare Secrets.
 
@@ -75,6 +76,12 @@ References: [Deploy buttons](https://developers.cloudflare.com/workers/platform/
 ## Scheduled jobs
 
 On each Cron trigger, the Worker runs these jobs in order: Stripe discount refresh, external operation isolation, order maintenance (release expired reservations, issue codes after restock), administrator notification emails, code email queuing and sending, email distribution, guest code emails, outgoing webhooks, and external revocations. Each job isolates its own errors. If one job fails (for example, a malformed `EMAIL_FROM` or a temporarily unavailable external service), Keydrop logs only the job name and error message, and the following jobs still run. After all jobs finish, the run is marked as failed, so you can see `scheduled task <name> failed` in the Cron events and Workers Logs in the Cloudflare dashboard.
+
+## Monitoring
+
+- **Health check**: `GET /api/health` returns `200 {"ok":true,"version":"…"}` when the Worker and D1 both respond, and `503 {"ok":false}` otherwise. It needs no sign-in and returns no settings or error details. Point a website monitor at it.
+- **Scheduled heartbeat**: set the `HEARTBEAT_URL` secret to the ping URL of a heartbeat monitor, for example `wrangler secret put HEARTBEAT_URL`. After a scheduled run in which every job succeeds, Keydrop sends one GET to it (5-second limit, redirects not followed). When the schedule stops, or a job fails, no ping is sent and the monitor alerts after its grace period. The schedule runs every five minutes, so set the monitor's interval to 5 minutes with a few minutes of grace. Only `https` URLs without user name or password are accepted; an invalid value is logged as `HEARTBEAT_URL is invalid` and skipped. The URL usually contains a token, so store it as a secret, not a var.
+- **Business alerts**: subscribe a webhook endpoint to `order.awaiting_stock` and `inventory.low` (see [Event webhooks](webhooks.md)) and set a low-stock threshold on each product.
 
 ## Usage statistics
 

@@ -7,11 +7,13 @@ export const productInput = z.object({
  description: z.string().max(2000).default(""), currency: z.string().regex(/^[A-Z]{3}$/).refine((v)=>{try{currencyDigits(v);return true;}catch{return false;}}).default("USD"),
  priceMinor: z.number().int().min(0).max(99999999).default(0),
  shortagePolicy: z.enum(["refund", "manual", "backorder"]).default("refund"), revokeOnRefund: z.boolean().default(true),
+ // 可用碼降到這個數量（或歸零）時發 inventory.low 事件；null 關閉。更新時省略代表維持原值。
+ lowStockThreshold: z.number().int().min(0).max(1000000).nullable().optional(),
 });
 export async function createProduct(db: D1Database, raw: unknown) {
  const input = productInput.parse(raw); const id = crypto.randomUUID(); const now = Date.now();
- await db.prepare("INSERT INTO products (id,name,slug,description,currency,price_minor,shortage_policy,revoke_on_refund,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)")
-  .bind(id,input.name,input.slug,input.description,input.currency,input.priceMinor,input.shortagePolicy,Number(input.revokeOnRefund),now,now).run();
+ await db.prepare("INSERT INTO products (id,name,slug,description,currency,price_minor,shortage_policy,revoke_on_refund,low_stock_threshold,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+  .bind(id,input.name,input.slug,input.description,input.currency,input.priceMinor,input.shortagePolicy,Number(input.revokeOnRefund),input.lowStockThreshold??null,now,now).run();
  return { id, ...input };
 }
 export const batchInput = z.object({
@@ -95,12 +97,13 @@ export async function listBatches(db: D1Database, productId: string) {
 
 export interface ProductRow {
  id:string;name:string;slug:string;description:string;currency:string;price_minor:number;checkout_batch_id:string|null;allow_promotion_codes:number;stripe_product_id:string|null;
- shortage_policy:"refund"|"manual"|"backorder";revoke_on_refund:number;archived_at:number|null;created_at:number;updated_at:number;code_count?:number;icon_version?:string|null;
+ shortage_policy:"refund"|"manual"|"backorder";revoke_on_refund:number;low_stock_threshold:number|null;archived_at:number|null;created_at:number;updated_at:number;code_count?:number;icon_version?:string|null;
 }
 export async function updateProduct(db:D1Database,id:string,raw:unknown) {
  z.string().uuid().parse(id);const input=productInput.parse(raw);
- const r=await db.prepare("UPDATE products SET name=?,slug=?,description=?,currency=?,price_minor=?,shortage_policy=?,revoke_on_refund=?,updated_at=? WHERE id=?")
- .bind(input.name,input.slug,input.description,input.currency,input.priceMinor,input.shortagePolicy,Number(input.revokeOnRefund),Date.now(),id).run();
+ const keepThreshold=input.lowStockThreshold===undefined;
+ const r=await db.prepare("UPDATE products SET name=?,slug=?,description=?,currency=?,price_minor=?,shortage_policy=?,revoke_on_refund=?,low_stock_threshold=CASE WHEN ? THEN low_stock_threshold ELSE ? END,updated_at=? WHERE id=?")
+ .bind(input.name,input.slug,input.description,input.currency,input.priceMinor,input.shortagePolicy,Number(input.revokeOnRefund),Number(keepThreshold),input.lowStockThreshold??null,Date.now(),id).run();
  if(!r.meta.changes)throw new Error("PRODUCT_NOT_FOUND");return {id,...input};
 }
 export async function archiveProduct(db:D1Database,id:string,archived:boolean) {

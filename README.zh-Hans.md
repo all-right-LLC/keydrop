@@ -131,6 +131,7 @@ pnpm run deploy                        # 构建、执行 D1 迁移并部署
 | `WEBHOOK_SECRETS` | secret | 使用 Webhook 时 | 外发 Webhook 的签名密钥 |
 | `ELIGIBILITY_SECRETS`, `EXTERNAL_REWARD_SECRETS` | secret | 可选 | 你自己的资格校验和外部奖励接收端的签名密钥 |
 | `KEYDROP_TELEMETRY` | var | 默认开启 | 完成初始化时发送一次匿名报告（随机 ID＋版本号），仅用于统计安装数；设为 `off` 即可关闭。[说明](docs/api/zh-Hans/deployment.md#使用量统计) |
+| `HEARTBEAT_URL` | secret | 可选 | 心跳监控的 HTTPS 地址，每次定时任务成功后调用；健康检查在 `/api/health`。[说明](docs/api/zh-Hans/deployment.md#监控) |
 
 Cron 触发器每五分钟运行一次，用于让过期预留失效、处理缺货订单补发、发送排队中的邮件以及投递 Webhook。修改 `wrangler.jsonc` 后请运行 `pnpm run cf-typegen`。
 

@@ -19,6 +19,7 @@ import {siteFeatures} from "./src/config/site";
 import {runScheduledTasks} from "./src/lib/server/scheduled";
 import {reportInstallation,telemetryEnabled} from "./src/lib/server/telemetry";
 import {KEYDROP_VERSION} from "./src/config/version";
+import {sendHeartbeat} from "./src/lib/server/heartbeat";
 import type {RuntimeEnv} from "./src/lib/server/env";
 
 export default {
@@ -41,5 +42,7 @@ export default {
    // 安裝回報補送（初始化當下沒送成功時）；成功一次後就不再送，失敗不算排程失敗。
    {name:"telemetry",run:()=>reportInstallation(env.DB,{enabled:telemetryEnabled(runtimeEnv.KEYDROP_TELEMETRY),version:KEYDROP_VERSION}).catch(()=>undefined)},
   ]);
+  // 全部工作成功才送心跳（有工作失敗時上面會拋錯，不會走到這裡）；心跳本身失敗不算排程失敗。
+  await sendHeartbeat(runtimeEnv.HEARTBEAT_URL).catch(()=>console.error("[keydrop] HEARTBEAT_URL is invalid (must be https without credentials); heartbeat skipped"));
  },
 } satisfies ExportedHandler<CloudflareEnv>;

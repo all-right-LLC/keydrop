@@ -232,6 +232,8 @@
       "backorder": "Consegna dopo il rifornimento"
     },
     "revokeOnRefund": "Revoca dopo un rimborso totale",
+    "lowStockThreshold": "Avviso scorte basse",
+    "lowStockHint": "Invia un webhook inventory.low quando i codici disponibili scendono a questo numero, e di nuovo a zero. Lascia vuoto per disattivare.",
     "save": "Salva modifiche",
     "saved": "Prodotto salvato.",
     "invalidPrice": "Inserisci una valuta e un prezzo validi con il numero corretto di decimali.",

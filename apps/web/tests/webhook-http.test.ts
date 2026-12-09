@@ -2,7 +2,7 @@ import {expect,it,vi} from "vitest";
 import {createHmac} from "node:crypto";
 import {webhookSignature,webhookSecrets,webhookHttpSender} from "../src/lib/server/webhook-http";
 const secret="ab".repeat(32),target={id:"endpoint",url:"https://example.com/events",secretName:"PARTNER"};
-const event={id:"claim:fixture",type:"code.claimed",productId:"product",createdAt:1000,data:{claimId:"fixture"}};
+const event={id:"claim:fixture",type:"code.claimed",productId:"product",productName:"App",createdAt:1000,data:{claimId:"fixture"}};
 it.each([301,302,303,307,308])('事件 %s 轉址保留失敗狀態且不向新目的地轉送簽章',async status=>{
  const send=vi.fn<typeof fetch>(async(_url,init)=>{
   if(init?.redirect!=='manual')throw new Error('禁止轉送簽章');

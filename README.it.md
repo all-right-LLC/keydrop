@@ -131,6 +131,7 @@ pnpm run deploy                        # build, applica le migrazioni D1, deploy
 | `WEBHOOK_SECRETS` | secret | per i webhook | Segreti di firma per i webhook in uscita |
 | `ELIGIBILITY_SECRETS`, `EXTERNAL_REWARD_SECRETS` | secret | opzionale | Segreti di firma per i tuoi controlli di idoneità e i ricevitori di ricompense esterne |
 | `KEYDROP_TELEMETRY` | var | attivo per impostazione predefinita | Un solo ping anonimo (ID casuale + versione) al termine della configurazione, usato solo per contare le installazioni; imposta `off` per disattivarlo. [Dettagli](docs/api/en/deployment.md#usage-statistics) |
+| `HEARTBEAT_URL` | secret | facoltativo | URL HTTPS di un monitor heartbeat, chiamato dopo ogni esecuzione pianificata riuscita. Controllo di stato su `/api/health`. [Dettagli](docs/api/en/deployment.md#monitoring) |
 
 Un cron trigger viene eseguito ogni cinque minuti per far scadere le prenotazioni, evadere gli ordini arretrati, inviare le email in coda e consegnare i webhook. Esegui `pnpm run cf-typegen` dopo aver modificato `wrangler.jsonc`.
 

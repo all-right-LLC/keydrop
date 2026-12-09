@@ -232,6 +232,8 @@
       "backorder": "補貨後發放"
     },
     "revokeOnRefund": "全額退款後撤銷",
+    "lowStockThreshold": "低庫存提醒",
+    "lowStockHint": "可用碼降到這個數量時發送 inventory.low Webhook 事件，歸零時再發一次。留空表示關閉。",
     "save": "儲存變更",
     "saved": "商品已儲存。",
     "invalidPrice": "請輸入有效的幣別，以及小數位數正確的價格。",

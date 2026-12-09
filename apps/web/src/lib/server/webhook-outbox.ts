@@ -1,8 +1,12 @@
 export interface WebhookEnvelope {
- id:string;type:string;productId:string;createdAt:number;data:Record<string,unknown>;
+ id:string;type:string;productId:string;productName:string|null;createdAt:number;data:Record<string,unknown>;
 }
 export interface WebhookTarget {id:string;url:string;secretName:string;}
 export type WebhookSender=(target:WebhookTarget,event:WebhookEnvelope)=>Promise<number>;
+// 名稱在投遞時才附上（顯示用，不影響事件 ID），讓接收端不用回查 API 就能顯示；不含碼、信箱等個資。
+function withNames(data:Record<string,unknown>,campaignName:string|null){
+ return typeof data.campaignId==='string'?{...data,campaignName}:data;
+}
 // 事件通知與外部權益兌換是不同機制；通知重試不重複執行兌換。
 export async function deliverWebhookOutbox(db:D1Database,send:WebhookSender,now=Date.now()){
  const {results}=await db.prepare(`SELECT d.id FROM webhook_deliveries d JOIN webhook_endpoints e ON e.id=d.endpoint_id
@@ -17,13 +21,15 @@ export async function deliverWebhookOutbox(db:D1Database,send:WebhookSender,now=
    AND EXISTS(SELECT 1 FROM webhook_endpoints e WHERE e.id=endpoint_id AND e.enabled=1)`)
    .bind(lease,attemptAt+60000,candidate.id,attemptAt,attemptAt).run();
   if(!claimed.meta.changes)continue;
-  const row=await db.prepare(`SELECT d.attempts,e.id endpoint_id,e.url,e.secret_name,v.id event_id,v.type,v.product_id,v.data_json,v.created_at
+  const row=await db.prepare(`SELECT d.attempts,e.id endpoint_id,e.url,e.secret_name,v.id event_id,v.type,v.product_id,v.data_json,v.created_at,
+   p.name product_name,c.name campaign_name
    FROM webhook_deliveries d JOIN webhook_endpoints e ON e.id=d.endpoint_id JOIN webhook_events v ON v.id=d.event_id
-   WHERE d.id=? AND d.lease_token=? AND e.enabled=1`).bind(candidate.id,lease).first<{attempts:number;endpoint_id:string;url:string;secret_name:string;event_id:string;type:string;product_id:string;data_json:string;created_at:number}>();
+   LEFT JOIN products p ON p.id=v.product_id LEFT JOIN campaigns c ON c.id=json_extract(v.data_json,'$.campaignId')
+   WHERE d.id=? AND d.lease_token=? AND e.enabled=1`).bind(candidate.id,lease).first<{attempts:number;endpoint_id:string;url:string;secret_name:string;event_id:string;type:string;product_id:string;data_json:string;created_at:number;product_name:string|null;campaign_name:string|null}>();
   if(!row)continue;
   let status:number|null=null;
   try{
-   const result=await send({id:row.endpoint_id,url:row.url,secretName:row.secret_name},{id:row.event_id,type:row.type,productId:row.product_id,createdAt:row.created_at,data:JSON.parse(row.data_json)});
+   const result=await send({id:row.endpoint_id,url:row.url,secretName:row.secret_name},{id:row.event_id,type:row.type,productId:row.product_id,productName:row.product_name,createdAt:row.created_at,data:withNames(JSON.parse(row.data_json),row.campaign_name)});
    if(Number.isInteger(result)&&result>=100&&result<=599)status=result;
   }catch{ /* 不儲存外部回應或例外文字，避免洩漏秘密。 */ }
   const success=status!==null&&status>=200&&status<300;

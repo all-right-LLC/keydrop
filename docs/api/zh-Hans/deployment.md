@@ -26,6 +26,7 @@
 | ELIGIBILITY_SECRETS | secret | 资格验证端点的 Bearer 令牌；见 [外部资格验证](eligibility.md) |
 | EXTERNAL_REWARD_SECRETS | secret | 外部权益接收端的 HMAC 密钥；见 [外部权益](external-rewards.md) |
 | KEYDROP_TELEMETRY | var | 匿名安装统计（只发送一次），默认开启；设为 `off` 即可关闭，见[使用量统计](#使用量统计) |
+| HEARTBEAT_URL | secret | 可选。每次定时任务全部成功后，Keydrop 用 GET 请求这个 HTTPS 地址，供心跳监控使用（Opush、Healthchecks.io 等），见[监控](#监控) |
 
 必要的密钥各自独立生成。不要沿用示例值，也不要随意更换加密密钥及身份索引密钥。配置模板只包含名称，真实值应保存在私人密钥管理工具与 Cloudflare Secrets 中。
 
@@ -75,6 +76,12 @@ Keydrop 的跨表引用可能指向导出顺序较晚的表，直接导入原始
 ## 定时任务
 
 Worker 每次 Cron 触发时依次执行：Stripe 折扣刷新、外部操作隔离、订单维护（释放过期预留、补货发码）、管理员通知邮件、码邮件入队与发送、Email 分发、匿名码邮件、Webhook 外发、外部撤销。每个任务各自隔离错误：一个任务失败（例如 `EMAIL_FROM` 格式错误或外部服务暂时不可用）只记录任务名称与错误信息，后面的任务照常执行；全部跑完后，这次调度会被标记为失败，方便在 Cloudflare 仪表板的 Cron 事件与 Workers Logs 中看到 `scheduled task <名称> failed`。
+
+## 监控
+
+- **健康检查**：`GET /api/health` 在 Worker 和 D1 都能响应时返回 `200 {"ok":true,"version":"…"}`，否则返回 `503 {"ok":false}`。不需要登录，也不返回配置或错误细节，可直接用于网站监控。
+- **定时任务心跳**：把心跳监控的地址设为 `HEARTBEAT_URL` secret（例如 `wrangler secret put HEARTBEAT_URL`）。每次定时任务全部成功后，Keydrop 会对它发送一次 GET（5 秒上限、不跟随重定向）。定时任务停止或有任务失败时不发送，监控服务过了宽限时间就会告警。定时任务每 5 分钟一次，监控的间隔设 5 分钟、宽限几分钟即可。只接受不含用户名和密码的 `https` 地址；格式错误时记录 `HEARTBEAT_URL is invalid` 并跳过。地址通常含令牌，请设为 secret，不要用 var。
+- **业务告警**：让 Webhook 端点订阅 `order.awaiting_stock` 和 `inventory.low`（见[事件 Webhook](webhooks.md)），并为各商品设置低库存阈值。
 
 ## 使用量统计
 

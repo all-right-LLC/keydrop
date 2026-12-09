@@ -9,7 +9,7 @@ import type {listWebhookEndpoints} from "@/lib/server/webhook-management";
 import {Notice} from "@/components/dashboard/notice";
 type Endpoint=Awaited<ReturnType<typeof listWebhookEndpoints>>[number];
 type Delivery={id:string;event_id:string;type:string;status:string;attempts:number;total_attempts:number;retry_count:number;last_status:number|null;next_attempt_at:number;created_at:number};
-const events=['code.assigned','code.claimed','code.redeemed','code.revoked','order.delivered','order.refunded'];
+const events=['code.assigned','code.claimed','code.redeemed','code.revoked','order.delivered','order.refunded','order.awaiting_stock','inventory.low'];
 export function WebhookManager({endpoints,products,secretNames}:{endpoints:Endpoint[];products:{id:string;name:string}[];secretNames:string[]}){
  const t=useTranslations('webhooks'),format=useFormatter(),router=useRouter();
  const[name,setName]=useState(''),[url,setUrl]=useState(''),[secretName,setSecretName]=useState('');

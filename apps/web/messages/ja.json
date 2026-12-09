@@ -232,6 +232,8 @@
       "backorder": "入荷後に配信"
     },
     "revokeOnRefund": "全額返金後に取り消す",
+    "lowStockThreshold": "在庫僅少アラート",
+    "lowStockHint": "利用可能なコードがこの数まで減ったとき、inventory.low Webhook を送信します。0 になったときにも再送します。空欄にするとオフになります。",
     "save": "変更を保存",
     "saved": "商品を保存しました。",
     "invalidPrice": "有効な通貨と、正しい小数桁数の価格を入力してください。",

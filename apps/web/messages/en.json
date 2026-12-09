@@ -232,6 +232,8 @@
       "backorder": "Deliver after restocking"
     },
     "revokeOnRefund": "Revoke after a full refund",
+    "lowStockThreshold": "Low-stock alert",
+    "lowStockHint": "Send an inventory.low webhook when available codes drop to this number, and again at zero. Leave blank to turn off.",
     "save": "Save changes",
     "saved": "Product saved.",
     "invalidPrice": "Enter a valid currency and price with the correct decimal places.",

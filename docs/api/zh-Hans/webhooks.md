@@ -4,9 +4,14 @@
 
 ## 事件与请求体
 
-支持 code.assigned、code.claimed、code.redeemed、code.revoked、order.delivered、order.refunded。事件与业务数据在同一事务中提交，只有在事件创建时已启用、且商品与事件类型匹配的端点才会创建发送任务；不追溯新订阅之前的事件。
+支持 code.assigned、code.claimed、code.redeemed、code.revoked、order.delivered、order.refunded、order.awaiting_stock、inventory.low。事件与业务数据在同一事务中提交，只有在事件创建时已启用、且商品与事件类型匹配的端点才会创建发送任务；不追溯新订阅之前的事件。
 
-JSON 请求体包含 version（1）、id、type、productId、createdAt（毫秒）和 data。data 包含对应的 claimId/campaignId/codeId/userId/redemptionId/orderId，退款事件另有 refundedMinor、amountMinor、currency。匿名的 userId 为 null。不包含原始码、Email、IP、问卷答案或付款凭证。
+JSON 请求体包含 version（1）、id、type、productId、productName、createdAt（毫秒）和 data。data 包含对应的 claimId/campaignId/codeId/userId/redemptionId/orderId；有 campaignId 时另附 campaignName。order.delivered 和 order.refunded 带 amountMinor（实收金额）、listAmountMinor（原价）和 currency，退款事件另有 refundedMinor。金额以币种的最小单位计（美元是美分）。productName、campaignName 在发送时读取，改名后的重试会显示新名称，仅供显示。匿名的 userId 为 null。不包含原始码、Email、IP、问卷答案或付款凭证。
+
+库存事件：
+
+- order.awaiting_stock：已付款的订单没有码可发。data 是 orderId、status（`manual` 或 `backorder`，取决于商品的缺货策略）、amountMinor、listAmountMinor、currency。每笔订单只发一次；之后补上码会再发 order.delivered。
+- inventory.low：商品状态为 `available` 的码降到商品设置的低库存阈值，或归零。data 是 available 和 threshold。阈值在商品设置（`lowStockThreshold`，留空表示关闭），数量涵盖该商品所有批次。同一商品、同一数量 24 小时内不重发，结账预留到期后又被取走时不会重复提醒。
 
 直接指派事件 code.assigned 的 data 为 assignmentId、codeId、userId，详见 [管理员直接指派](assignments.md)。不提供管理员内部备注。
 

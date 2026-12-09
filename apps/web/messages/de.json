@@ -232,6 +232,8 @@
       "backorder": "Nach Auffüllen liefern"
     },
     "revokeOnRefund": "Nach vollständiger Rückerstattung widerrufen",
+    "lowStockThreshold": "Warnung bei niedrigem Bestand",
+    "lowStockHint": "Sendet einen inventory.low-Webhook, wenn die verfügbaren Codes auf diese Zahl sinken, und erneut bei null. Leer lassen zum Deaktivieren.",
     "save": "Änderungen speichern",
     "saved": "Produkt gespeichert.",
     "invalidPrice": "Geben Sie eine gültige Währung und einen Preis mit der korrekten Anzahl an Dezimalstellen ein.",
